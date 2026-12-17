@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-mood="relax">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My trips — Wayfarer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topnav">
+    <a class="brand" href="{{ url_for('index') }}">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 5l3 8-3 8-3-8z" fill="currentColor"/></svg>
+      Wayfarer
+    </a>
+    <nav class="userbar" aria-label="Account">
+      <span class="who">{{ user.name }}</span>
+      <form method="post" action="{{ url_for('logout') }}"><button type="submit">Log out</button></form>
+    </nav>
+  </header>
+
+  <main class="trips-page">
+    <div class="trips-head">
+      <h1>My trips</h1>
+      <a class="btn-new" href="{{ url_for('index') }}">Plan a new trip</a>
+    </div>
+
+    {% if not trips %}
+      <section class="state">
+        <svg class="route-art" viewBox="0 0 320 120" aria-hidden="true">
+          <path d="M20 90 C 80 20, 140 110, 190 55 S 280 30, 300 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round"/>
+          <circle cx="20" cy="90" r="7"/><circle cx="190" cy="55" r="7"/><circle cx="300" cy="40" r="7"/>
+        </svg>
+        <h2>No trips yet</h2>
+        <p>Plan your first trip and it will be saved here automatically.</p>
+      </section>
+    {% else %}
+      <ul class="trip-list">
+        {% for t in trips %}
+          <li class="trip-card" data-mood="{{ t.trip.mood }}">
+            <a class="trip-link" href="{{ url_for('open_trip', trip_id=t.id) }}">
+              <span class="trip-dest">{{ t.trip.destination }}</span>
+              <span class="trip-name">{{ t.title }}</span>
+              <span class="trip-meta">
+                {{ t.trip.days }} day{{ "s" if t.trip.days > 1 }}, {{ t.trip.mood }} mood{% if t.trip.month %}, {{ t.trip.month }}{% endif %}
+              </span>
+              <span class="trip-budget">{{ "{:,.0f}".format(t.budget.total) }} of {{ "{:,.0f}".format(t.budget.limit) }} {{ t.trip.currency }}</span>
+            </a>
+            <div class="trip-actions-row">
+              <span class="trip-date">Updated {{ t.updated }}</span>
+              <details class="rename">
+                <summary>Rename</summary>
+                <form method="post" action="{{ url_for('rename_trip', trip_id=t.id) }}">
+                  <input name="title" type="text" value="{{ t.title }}" maxlength="80" aria-label="New name" required>
+                  <button type="submit" class="btn-small">Save</button>
+                </form>
+              </details>
+              <form method="post" action="{{ url_for('delete_trip', trip_id=t.id) }}" class="delete-form">
+                <button type="submit" class="btn-link danger">Delete</button>
+              </form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </main>
+
+  <script>
+    // Ask before deleting a trip
+    document.querySelectorAll(".delete-form").forEach((f) =>
+      f.addEventListener("submit", (e) => {
+        if (!confirm("Delete this trip? This can't be undone.")) e.preventDefault();
+      })
+    );
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-mood="relax">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ "Create account" if mode == "signup" else "Log in" }} — Wayfarer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+  <div class="auth">
+    <section class="auth-art">
+      <div class="brand">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 5l3 8-3 8-3-8z" fill="currentColor"/></svg>
+        Wayfarer
+      </div>
+      <svg class="auth-route" viewBox="0 0 400 260" aria-hidden="true">
+        <path d="M30 220 C 110 120, 170 250, 230 140 S 340 40, 370 60" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="8 9" stroke-linecap="round"/>
+        <circle cx="30" cy="220" r="10"/><circle cx="230" cy="140" r="10"/><circle cx="370" cy="60" r="10"/>
+      </svg>
+      <h1>Every trip you plan, kept in one place.</h1>
+      <p>Build day-by-day routes that fit your mood and budget, with a rainy-day backup for every day. Come back to any of them later.</p>
+    </section>
+
+    <section class="auth-form">
+      <form method="post" class="auth-card" novalidate>
+        {% if mode == "signup" %}
+          <h2>Create your account</h2>
+          <p class="auth-switch">Already have one? <a href="{{ url_for('login') }}">Log in</a></p>
+          <label class="field">
+            <span class="label">Name</span>
+            <input name="name" type="text" autocomplete="name" value="{{ form.get('name', '') }}" required autofocus>
+          </label>
+        {% else %}
+          <h2>Welcome back</h2>
+          <p class="auth-switch">New here? <a href="{{ url_for('signup') }}">Create an account</a></p>
+        {% endif %}
+
+        <label class="field">
+          <span class="label">Email</span>
+          <input name="email" type="email" autocomplete="email" value="{{ form.get('email', '') }}" required {% if mode == "login" %}autofocus{% endif %}>
+        </label>
+        <label class="field">
+          <span class="label">Password</span>
+          <input name="password" type="password" autocomplete="{{ 'new-password' if mode == 'signup' else 'current-password' }}" required minlength="8">
+          {% if mode == "signup" %}<span class="hint">At least 8 characters</span>{% endif %}
+        </label>
+
+        {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
+
+        <button type="submit" class="btn-plan">{{ "Create account" if mode == "signup" else "Log in" }}</button>
+      </form>
+    </section>
+  </div>
+</body>
+</html>

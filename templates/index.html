@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en" data-mood="relax">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wayfarer — Trip Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app">
+    <!-- ============ Planning panel ============ -->
+    <aside class="planner">
+      <svg class="contours" aria-hidden="true" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+        <g fill="none" stroke="currentColor" stroke-width="1">
+          <path d="M-20 120 C 80 60, 160 180, 260 110 S 420 60, 440 140"/>
+          <path d="M-20 160 C 90 100, 150 230, 270 150 S 410 110, 440 190"/>
+          <path d="M-20 210 C 100 150, 140 280, 280 200 S 400 160, 440 240"/>
+          <path d="M-20 520 C 60 470, 180 600, 250 540 S 380 470, 440 560"/>
+          <path d="M-20 570 C 70 520, 170 650, 260 590 S 370 530, 440 610"/>
+          <path d="M-20 620 C 80 570, 160 700, 270 640 S 360 590, 440 660"/>
+          <path d="M-20 680 C 90 630, 150 750, 280 700 S 350 650, 440 720"/>
+        </g>
+      </svg>
+
+      <div class="brand">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 5l3 8-3 8-3-8z" fill="currentColor"/></svg>
+        Wayfarer
+      </div>
+
+      <form id="trip-form" novalidate>
+        <h1>Where to next?</h1>
+
+        <label class="field">
+          <span class="label">Destination</span>
+          <input name="destination" type="text" placeholder="City or region, e.g. Kyoto" autocomplete="off" required>
+        </label>
+
+        <div class="field">
+          <div class="label-row">
+            <label class="label" for="days">Length of trip</label>
+            <output id="days-out" class="value">3 days</output>
+          </div>
+          <input id="days" name="days" type="range" min="1" max="14" value="3">
+        </div>
+
+        <fieldset class="field">
+          <legend class="label">Who's going</legend>
+          <div class="segmented">
+            <label><input type="radio" name="travellers" value="solo" checked><span>Solo</span></label>
+            <label><input type="radio" name="travellers" value="couple"><span>Couple</span></label>
+            <label><input type="radio" name="travellers" value="friends"><span>Friends</span></label>
+            <label><input type="radio" name="travellers" value="family"><span>Family</span></label>
+          </div>
+          <label class="group-size" id="group-size" hidden>
+            <span class="hint">How many people?</span>
+            <input name="group_size" type="number" min="2" max="12" value="2">
+          </label>
+        </fieldset>
+
+        <div class="split">
+          <label class="field">
+            <span class="label">Budget</span>
+            <div class="money">
+              <input name="budget" type="number" min="1" step="1" placeholder="1200" required>
+              <select name="currency" aria-label="Currency">
+                <option>USD</option><option>EUR</option><option>GBP</option>
+                <option>INR</option><option>CAD</option><option>AUD</option><option>JPY</option>
+              </select>
+            </div>
+            <span class="hint" id="per-day">Total for the trip, without flights</span>
+          </label>
+          <label class="field">
+            <span class="label">Month</span>
+            <select name="month">
+              <option value="">Any time</option>
+              <option>January</option><option>February</option><option>March</option>
+              <option>April</option><option>May</option><option>June</option>
+              <option>July</option><option>August</option><option>September</option>
+              <option>October</option><option>November</option><option>December</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="label">Start date <span class="optional">optional</span></span>
+          <input name="start_date" id="start-date" type="date">
+          <span class="hint">Trips in the next 16 days get the real weather forecast</span>
+        </label>
+
+        <div class="split even">
+          <label class="field">
+            <span class="label">Start my day at</span>
+            <input name="day_start" type="time" value="08:00" required>
+          </label>
+          <label class="field">
+            <span class="label">End my day at</span>
+            <input name="day_end" type="time" value="22:00" required>
+          </label>
+        </div>
+
+        <fieldset class="field">
+          <legend class="label">Mood</legend>
+          <div class="moods">
+            <label class="mood"><input type="radio" name="mood" value="relax" checked><span><b>Relax</b><small>Slow mornings, long lunches</small></span></label>
+            <label class="mood"><input type="radio" name="mood" value="adventure"><span><b>Adventure</b><small>Trails, heights, early starts</small></span></label>
+            <label class="mood"><input type="radio" name="mood" value="romantic"><span><b>Romantic</b><small>Views, candlelight, wine</small></span></label>
+            <label class="mood"><input type="radio" name="mood" value="party"><span><b>Party</b><small>Late nights, live music</small></span></label>
+            <label class="mood"><input type="radio" name="mood" value="culture"><span><b>Culture</b><small>Museums, history, local life</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend class="label">Pace</legend>
+          <div class="segmented">
+            <label><input type="radio" name="pace" value="chill"><span>Chill</span></label>
+            <label><input type="radio" name="pace" value="balanced" checked><span>Balanced</span></label>
+            <label><input type="radio" name="pace" value="packed"><span>Packed</span></label>
+          </div>
+        </fieldset>
+
+        <label class="field">
+          <span class="label">Where to stay</span>
+          <select name="stay">
+            <option value="hostel">Hostel</option>
+            <option value="budget hotel">Budget hotel</option>
+            <option value="mid-range hotel" selected>Mid-range hotel</option>
+            <option value="boutique hotel">Boutique hotel</option>
+            <option value="luxury hotel">Luxury hotel</option>
+          </select>
+        </label>
+
+        <label class="toggle-row">
+          <span>
+            <span class="label">Hidden gems</span>
+            <span class="hint">Skip the tourist traps, show local favourites</span>
+          </span>
+          <input type="checkbox" name="hidden_gems" class="switch">
+        </label>
+
+        <fieldset class="field">
+          <legend class="label">I enjoy</legend>
+          <div class="chips">
+            <label><input type="checkbox" name="activities" value="food & local cuisine"><span>Food</span></label>
+            <label><input type="checkbox" name="activities" value="museums & history"><span>Museums</span></label>
+            <label><input type="checkbox" name="activities" value="nature & hiking"><span>Nature</span></label>
+            <label><input type="checkbox" name="activities" value="beaches"><span>Beaches</span></label>
+            <label><input type="checkbox" name="activities" value="shopping"><span>Shopping</span></label>
+            <label><input type="checkbox" name="activities" value="nightlife"><span>Nightlife</span></label>
+            <label><input type="checkbox" name="activities" value="photography spots"><span>Photography</span></label>
+          </div>
+        </fieldset>
+
+        <label class="field">
+          <span class="label">Anything we should know?</span>
+          <textarea name="notes" rows="2" placeholder="Vegetarian, travelling with kids, no long walks…"></textarea>
+        </label>
+
+        <button type="submit" class="btn-plan" id="submit-btn">Plan my trip</button>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+      </form>
+    </aside>
+
+    <!-- ============ Itinerary canvas ============ -->
+    <main class="canvas" id="results" aria-live="polite">
+      <nav class="userbar" aria-label="Account">
+        <a href="{{ url_for('trips') }}">My trips</a>
+        <span class="who">{{ user.name }}</span>
+        <form method="post" action="{{ url_for('logout') }}"><button type="submit">Log out</button></form>
+      </nav>
+
+      <section class="state empty" id="empty-state">
+        <svg class="route-art" viewBox="0 0 320 120" aria-hidden="true">
+          <path d="M20 90 C 80 20, 140 110, 190 55 S 280 30, 300 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round"/>
+          <circle cx="20" cy="90" r="7"/><circle cx="190" cy="55" r="7"/><circle cx="300" cy="40" r="7"/>
+        </svg>
+        <h2>Your route starts here</h2>
+        <p>Tell us where you're going, how long you'll stay and what kind of trip you want. You'll get a day-by-day route with a budget split and a backup plan for rainy days.</p>
+      </section>
+
+      <section class="state loading" id="loading" hidden>
+        <svg class="route-art drawing" viewBox="0 0 320 120" aria-hidden="true">
+          <path d="M20 90 C 80 20, 140 110, 190 55 S 280 30, 300 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" pathLength="1"/>
+        </svg>
+        <h2 id="loading-text">Planning your trip…</h2>
+        <p>This usually takes a few seconds.</p>
+      </section>
+
+      <div id="plan" hidden>
+        <header class="trip-head">
+          <div class="trip-title">
+            <h2 id="plan-title"></h2>
+            <ul class="facts" id="plan-facts"></ul>
+          </div>
+          <div class="trip-actions">
+            <label class="rain-switch">
+              <input type="checkbox" id="rain-toggle">
+              <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+              <span>It's raining</span>
+            </label>
+            <button type="button" class="btn-quiet" id="copy-btn">Copy plan</button>
+            <button type="button" class="btn-quiet" id="print-btn">Print</button>
+          </div>
+        </header>
+
+        <p class="summary" id="plan-summary"></p>
+        <p class="season" id="plan-season"></p>
+
+        <section class="budget" id="budget">
+          <div class="budget-head">
+            <h3>Budget</h3>
+            <p id="budget-total"></p>
+          </div>
+          <div class="budget-bar" id="budget-bar">
+            <div class="segments" id="budget-segments"></div>
+            <span class="limit" id="budget-limit" title="Your budget"></span>
+          </div>
+          <ul class="legend" id="budget-legend"></ul>
+          <p class="budget-advice" id="budget-advice"></p>
+        </section>
+
+        <section class="route" id="route" aria-label="Day by day plan"></section>
+
+        <section class="tips" id="tips-section">
+          <h3>Good to know</h3>
+          <ul id="tips"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <template id="day-template">
+    <article class="stop">
+      <div class="stop-marker" aria-hidden="true"><span class="stop-num"></span></div>
+      <div class="stop-body">
+        <header class="stop-head">
+          <h3 class="stop-title"></h3>
+          <span class="stop-cost"></span>
+        </header>
+        <p class="stop-weather" hidden></p>
+
+        <ol class="schedule" aria-label="Schedule for the day"></ol>
+
+        <div class="schedule-editor" hidden>
+          <p class="editor-help">Change any time or activity. Moving a time also moves everything after it.</p>
+          <div class="editor-head" aria-hidden="true"><span>Start</span><span>End</span><span>What you'll do</span><span>Cost</span><span></span></div>
+          <ol class="editor-rows"></ol>
+          <p class="editor-error" role="alert" hidden></p>
+          <div class="editor-actions">
+            <button type="button" class="btn-link add-slot">+ Add a time slot</button>
+            <span class="spacer"></span>
+            <button type="button" class="btn-link cancel-edit">Cancel</button>
+            <button type="button" class="btn-small save-edit">Save times</button>
+          </div>
+        </div>
+
+        <div class="rain-plan">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0zM12 12v6a2 2 0 0 0 4 0"/></svg>
+          <div><span class="slot-name">If it rains</span><p class="rain-text"></p></div>
+        </div>
+
+        <ul class="places" aria-label="Open places on the map"></ul>
+
+        <div class="stop-tools">
+          <button type="button" class="btn-link edit-btn">Edit times</button>
+          <span class="tools-dot" aria-hidden="true">·</span>
+          <button type="button" class="btn-link change-btn" aria-expanded="false">Ask AI to change this day</button>
+          <form class="tweak-form" hidden>
+            <input type="text" class="tweak" placeholder="e.g. more relaxed, add a food market, skip museums">
+            <button type="submit" class="btn-small">Update day</button>
+          </form>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script id="saved-trip" type="application/json">{{ saved_trip|tojson }}</script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
